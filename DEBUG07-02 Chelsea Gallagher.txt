@@ -1,0 +1,89 @@
+// DEBUG07-02 - Corrected by Chelsea Gallagher
+//
+// Errors found and fixed:
+// 1. mergedFile was declared as an InputFile, but the program writes to it.
+//    Changed it to OutputFile.
+// 2. Both files are sorted from highest to lowest value, so the end-of-file
+//    marker has to be lower than any real contribution. HIGH_VALUE (999999)
+//    would have been written before every real record. Replaced it with
+//    LOW_VALUE = -1, since no contribution is below 0.
+// 3. In detailLoop(), the program wrote room B's record but then read the
+//    next record from room A, so records were skipped and repeated. Now the
+//    higher value is written first, and the program reads the next record
+//    from the same room it just wrote.
+// 4. detailLoop() never called checkBoth(), so bothFilesDone never changed
+//    to "Y" and the loop never ended. Added checkBoth() at the end of
+//    detailLoop().
+// 5. allDone() closed "mergeFile", which was never declared. Changed it to
+//    mergedFile.
+// 6. Removed extra spaces at the ends of lines.
+//
+// The two senior class homerooms at Littleville High School
+// are having a fundraising drive for the prom. Each time a student
+// solicits a contribution, a record is created with the
+// student's name and the value. Two files have been created for
+// Homeroom A and Homeroom B. Each file is sorted in contribution
+// value order from highest to lowest. This program merges the two files.
+start
+   Declarations
+      string roomAName
+      num roomAValue
+      string roomBName
+      num roomBValue
+      string bothFilesDone = "N"
+      num LOW_VALUE = -1
+      InputFile roomAFile
+      InputFile roomBFile
+      OutputFile mergedFile
+   getReady()
+   while bothFilesDone = "N"
+      detailLoop()
+   endwhile
+   allDone()
+stop
+
+getReady()
+   open roomAFile "roomAFile.dat"
+   open roomBFile "roomBFile.dat"
+   open mergedFile "mergedFile.dat"
+   readA()
+   readB()
+   checkBoth()
+return
+
+readA()
+   input roomAName, roomAValue from roomAFile
+   if eof then
+      roomAValue = LOW_VALUE
+   endif
+return
+
+readB()
+   input roomBName, roomBValue from roomBFile
+   if eof then
+      roomBValue = LOW_VALUE
+   endif
+return
+
+checkBoth()
+   if roomAValue = LOW_VALUE AND roomBValue = LOW_VALUE then
+      bothFilesDone = "Y"
+   endif
+return
+
+detailLoop()
+   if roomAValue >= roomBValue then
+      output roomAName, roomAValue to mergedFile
+      readA()
+   else
+      output roomBName, roomBValue to mergedFile
+      readB()
+   endif
+   checkBoth()
+return
+
+allDone()
+   close roomAFile
+   close roomBFile
+   close mergedFile
+return

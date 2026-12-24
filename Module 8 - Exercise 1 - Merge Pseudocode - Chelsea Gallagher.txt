@@ -1,0 +1,88 @@
+// Module 8 - Exercise 1 - Merge Pseudocode
+// Author: Chelsea Gallagher
+// Course: SDEV120
+//
+// Geraldine's Landscaping Service and Gerald's Landscaping Service
+// are merging their businesses and want one customer file.
+// Each input file holds one record per customer:
+//    customer ID, last name, city, balance
+// Both files are already sorted by customer ID in ascending order.
+// This program merges them into one file that is also sorted
+// by customer ID.
+//
+// When a file runs out of records, its ID is set to HIGH_ID.
+// HIGH_ID is larger than any real customer ID, so the other file's
+// records always win the comparison until both files are done.
+
+start
+   Declarations
+      num geraldineID
+      string geraldineName
+      string geraldineCity
+      num geraldineBalance
+      num geraldID
+      string geraldName
+      string geraldCity
+      num geraldBalance
+      num recordCount = 0
+      num HIGH_ID = 99999
+      string bothAtEof = "N"
+      InputFile geraldineFile
+      InputFile geraldFile
+      OutputFile mergedFile
+   housekeeping()
+   while bothAtEof = "N"
+      mergeRecords()
+   endwhile
+   finishUp()
+stop
+
+housekeeping()
+   open geraldineFile "Geraldines Businesses.csv"
+   open geraldFile "Geralds Businesses.csv"
+   open mergedFile "Merged Customers.csv"
+   readGeraldine()
+   readGerald()
+   checkEnd()
+return
+
+readGeraldine()
+   input geraldineID, geraldineName, geraldineCity, geraldineBalance from geraldineFile
+   if eof then
+      geraldineID = HIGH_ID
+   endif
+return
+
+readGerald()
+   input geraldID, geraldName, geraldCity, geraldBalance from geraldFile
+   if eof then
+      geraldID = HIGH_ID
+   endif
+return
+
+checkEnd()
+   if geraldineID = HIGH_ID AND geraldID = HIGH_ID then
+      bothAtEof = "Y"
+   endif
+return
+
+mergeRecords()
+   // The record with the smaller ID is written first.
+   // If both IDs match, Geraldine's record is written first.
+   if geraldineID <= geraldID then
+      output geraldineID, geraldineName, geraldineCity, geraldineBalance to mergedFile
+      readGeraldine()
+   else
+      output geraldID, geraldName, geraldCity, geraldBalance to mergedFile
+      readGerald()
+   endif
+   recordCount = recordCount + 1
+   checkEnd()
+return
+
+finishUp()
+   close geraldineFile
+   close geraldFile
+   close mergedFile
+   output "Merge complete. Records written: ", recordCount
+return

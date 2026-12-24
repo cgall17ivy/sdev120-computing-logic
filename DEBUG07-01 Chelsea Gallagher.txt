@@ -1,0 +1,91 @@
+// DEBUG07-01 - Corrected by Chelsea Gallagher
+//
+// Errors found and fixed:
+// 1. The output file was declared as "allsales" but used as "allSales".
+//    Changed the declaration to allSales so the name matches.
+// 2. The main loop said "while bothAtEof = "Y"". bothAtEof starts as "N",
+//    so the loop never ran. Changed it to "while bothAtEof = "N"".
+// 3. In getReady(), the end-of-file check after reading newSales set
+//    usedSalesperson to HIGH_NAME. It should set newSalesperson.
+// 4. In getReady(), "usedsalesPerson" was misspelled. Changed it to
+//    usedSalesperson.
+// 5. In detailLoop(), each branch read from the wrong file. After writing
+//    a used-car record, the program must read the next used-car record,
+//    and after writing a new-car record, it must read the next new-car
+//    record. Each eof check now sets the matching salesperson to HIGH_NAME.
+// 6. Fixed the apostrophes in "salesperson's" in the comments, which showed
+//    as unreadable characters.
+// 7. Fixed indentation and removed extra spaces after "stop".
+//
+// Each time a salesperson sells a car at the
+// Pardeeville New and Used Auto Dealership,
+// a record is created containing the salesperson's
+// name and the amount of the sale.
+// Sales of new and used cars are kept in separate files,
+// sorted by salesperson ID number.
+// Management has requested a merged file so that
+// all of a salesperson's sales (both new and used cars)
+// are displayed together. The following code is intended
+// to merge the files.
+start
+   Declarations
+      string newSalesperson
+      num newAmount
+      string usedSalesperson
+      num usedAmount
+      string bothAtEof = "N"
+      string HIGH_NAME = "ZZZZZ"
+      InputFile newSales
+      InputFile usedSales
+      OutputFile allSales
+   getReady()
+   while bothAtEof = "N"
+      detailLoop()
+   endwhile
+   finish()
+stop
+
+getReady()
+   open newSales "NewSales.dat"
+   open usedSales "UsedSales.dat"
+   open allSales "AllSales.dat"
+
+   input newSalesperson, newAmount from newSales
+   if eof then
+      newSalesperson = HIGH_NAME
+   endif
+
+   input usedSalesperson, usedAmount from usedSales
+   if eof then
+      usedSalesperson = HIGH_NAME
+   endif
+
+   if newSalesperson = HIGH_NAME AND usedSalesperson = HIGH_NAME then
+      bothAtEof = "Y"
+   endif
+return
+
+detailLoop()
+   if newSalesperson > usedSalesperson then
+      output usedSalesperson, usedAmount to allSales
+      input usedSalesperson, usedAmount from usedSales
+      if eof then
+         usedSalesperson = HIGH_NAME
+      endif
+   else
+      output newSalesperson, newAmount to allSales
+      input newSalesperson, newAmount from newSales
+      if eof then
+         newSalesperson = HIGH_NAME
+      endif
+   endif
+   if newSalesperson = HIGH_NAME AND usedSalesperson = HIGH_NAME then
+      bothAtEof = "Y"
+   endif
+return
+
+finish()
+   close newSales
+   close usedSales
+   close allSales
+return
